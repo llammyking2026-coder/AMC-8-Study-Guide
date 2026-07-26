@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMC 8 — Everything Tested</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-elev:#f4f4f2;
+    --card:#fafaf8;
+    --border:rgba(12,13,15,0.10);
+    --border-hover:rgba(12,13,15,0.24);
+    --text:#0c0d0f;
+    --text-dim:#5a5d63;
+    --text-faint:#8a8d93;
+
+    --accent:#e6470a;
+    --accent-soft:rgba(230,71,10,0.10);
+
+    --arith:#b9790a;
+    --algebra:#0f8a63;
+    --geo:#1c72c9;
+    --count:#8b3fd6;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Manrope', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--accent); color:#ffffff; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  /* ---------- GLOW BACKDROP ---------- */
+  .glow{
+    position:fixed;
+    top:-260px; left:50%;
+    transform:translateX(-50%);
+    width:1100px; height:600px;
+    background:radial-gradient(closest-side, rgba(230,71,10,0.09), transparent 70%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    position:relative; z-index:1;
+    max-width:1040px;
+    margin:0 auto;
+    padding:88px 24px 56px;
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--text-dim);
+    background:var(--bg-elev);
+    border:1px solid var(--border);
+    padding:6px 12px;
+    border-radius:100px;
+    margin-bottom:28px;
+  }
+  .badge .dot{
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 8px var(--accent);
+  }
+  h1.title{
+    font-size:clamp(38px, 6vw, 68px);
+    font-weight:800;
+    line-height:1.03;
+    letter-spacing:-0.03em;
+    margin:0 0 20px;
+    max-width:820px;
+  }
+  h1.title .accent{ color:var(--accent); }
+  .hero p.lede{
+    font-size:18px;
+    line-height:1.6;
+    color:var(--text-dim);
+    max-width:560px;
+    margin:0 0 36px;
+    font-weight:400;
+  }
+
+  .stat-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .stat{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 20px;
+    min-width:110px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .stat:hover{ border-color:var(--border-hover); transform:translateY(-2px); }
+  .stat .num{
+    display:block;
+    font-size:24px;
+    font-weight:800;
+    letter-spacing:-0.02em;
+  }
+  .stat .lab{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--text-faint);
+    margin-top:3px;
+  }
+
+  /* ---------- NAV ---------- */
+  nav.tabs{
+    position:sticky; top:0; z-index:40;
+    background:rgba(255,255,255,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+    padding:14px 24px;
+  }
+  .tabs-inner{
+    max-width:1040px;
+    margin:0 auto;
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .tabs-inner::-webkit-scrollbar{ display:none; }
+  .tab-btn{
+    font-family:'Manrope', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    white-space:nowrap;
+    background:transparent;
+    border:1px solid transparent;
+    color:var(--text-dim);
+    padding:8px 16px;
+    border-radius:100px;
+    cursor:pointer;
+    transition:all .18s ease;
+  }
+  .tab-btn:hover{ color:var(--text); background:var(--bg-elev); }
+  .tab-btn.active{
+    color:#ffffff;
+    background:var(--text);
+  }
+
+  /* ---------- MAIN ---------- */
+  main{
+    position:relative; z-index:1;
+    max-width:1040px;
+    margin:0 auto;
+    padding:56px 24px 120px;
+  }
+  section.domain{ display:none; }
+  section.domain.active{ display:block; animation:fade .3s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .domain-head{ margin-bottom:12px; }
+  .domain-eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--domain-color, var(--accent));
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    margin-bottom:10px;
+  }
+  .domain-head h2{
+    font-size:clamp(26px,4vw,38px);
+    font-weight:800;
+    letter-spacing:-0.02em;
+    margin:0;
+  }
+  .domain-blurb{
+    max-width:620px;
+    color:var(--text-dim);
+    line-height:1.65;
+    margin:12px 0 34px;
+    font-size:15px;
+  }
+
+  .topic-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+    gap:14px;
+  }
+  .topic-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:22px 22px 20px;
+    transition:border-color .2s ease, transform .2s ease, background .2s ease;
+  }
+  .topic-card:hover{
+    border-color:var(--card-accent, var(--border-hover));
+    transform:translateY(-3px);
+    background:#f6f5f2;
+  }
+  .topic-card h3{
+    font-size:16.5px;
+    font-weight:700;
+    margin:0 0 8px;
+    letter-spacing:-0.01em;
+  }
+  .topic-card p{
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--text-dim);
+    margin:0 0 14px;
+  }
+  .formula{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    line-height:1.75;
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 12px;
+    white-space:pre-wrap;
+    color:#2a2c30;
+  }
+  .tag-row{ display:flex; gap:6px; margin-top:14px; flex-wrap:wrap; }
+  .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    padding:4px 9px;
+    border-radius:100px;
+    border:1px solid var(--border);
+    color:var(--text-dim);
+  }
+  .tag.hi{ color:var(--card-accent); border-color:var(--card-accent); background:color-mix(in srgb, var(--card-accent) 12%, transparent); }
+
+  [data-cat="arith"]{ --card-accent:var(--arith); }
+  [data-cat="algebra"]{ --card-accent:var(--algebra); }
+  [data-cat="geo"]{ --card-accent:var(--geo); }
+  [data-cat="count"]{ --card-accent:var(--count); }
+
+  #arith .domain-eyebrow{ --domain-color:var(--arith); color:var(--arith); }
+  #algebra .domain-eyebrow{ color:var(--algebra); }
+  #geo .domain-eyebrow{ color:var(--geo); }
+  #count .domain-eyebrow{ color:var(--count); }
+  #strat .domain-eyebrow{ color:var(--accent); }
+  #sheet .domain-eyebrow{ color:var(--text); }
+
+  /* ---------- STRATEGY ---------- */
+  .strat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px,1fr));
+    gap:14px;
+  }
+  .strat-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:22px;
+    transition:transform .2s ease, border-color .2s ease;
+  }
+  .strat-card:hover{ transform:translateY(-3px); border-color:var(--border-hover); }
+  .strat-card .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--accent);
+    letter-spacing:.08em;
+    display:block;
+    margin-bottom:10px;
+  }
+  .strat-card h3{ font-size:16px; font-weight:700; margin:0 0 8px; }
+  .strat-card p{ font-size:13.5px; line-height:1.6; color:var(--text-dim); margin:0; }
+
+  .timeline{
+    margin-top:44px;
+    border-top:1px solid var(--border);
+    padding-top:32px;
+  }
+  .timeline h3{ font-size:18px; font-weight:700; margin:0 0 18px; }
+  .timebar{
+    display:flex;
+    height:38px;
+    border-radius:10px;
+    overflow:hidden;
+    border:1px solid var(--border);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+  }
+  .timebar div{ display:flex; align-items:center; justify-content:center; color:#0c0d0f; font-weight:600; white-space:nowrap; }
+  .timebar .p1{ background:var(--algebra); flex:0 0 40%; }
+  .timebar .p2{ background:var(--arith); flex:0 0 24%; }
+  .timebar .p3{ background:var(--geo); flex:0 0 36%; }
+  .timebar-cap{
+    display:flex; justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; color:var(--text-faint);
+    margin-top:8px;
+  }
+
+  /* ---------- CHEAT SHEET ---------- */
+  .sheet-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px,1fr));
+    gap:10px;
+  }
+  .sheet-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:16px;
+  }
+  .sheet-card h4{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--text-faint);
+    margin:0 0 10px;
+  }
+  .sheet-card .formula{ margin-bottom:0; background:var(--bg); }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    position:relative; z-index:1;
+    max-width:1040px;
+    margin:0 auto;
+    padding:36px 24px 60px;
+    border-top:1px solid var(--border);
+    color:var(--text-faint);
+    font-size:13px;
+  }
+  footer .headline{ color:var(--text); font-weight:700; font-size:16px; margin:0 0 8px; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .topic-card, .stat, .strat-card{ transition:none; }
+    section.domain.active{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow"></div>
+
+<header class="hero">
+  <div class="badge"><span class="dot"></span>Middle-school math &middot; AMC 8 reference</div>
+  <h1 class="title">Everything the <span class="accent">AMC 8</span> actually tests.</h1>
+  <p class="lede">Every topic, formula, and strategy sorted the way the exam breaks down — number sense, algebra, geometry, counting — so you know exactly what to study next.</p>
+  <div class="stat-row">
+    <div class="stat"><span class="num">25</span><span class="lab">Questions</span></div>
+    <div class="stat"><span class="num">40</span><span class="lab">Minutes</span></div>
+    <div class="stat"><span class="num">0</span><span class="lab">Calculator</span></div>
+    <div class="stat"><span class="num">0</span><span class="lab">Guess penalty</span></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-domain="arith">Number &amp; Arithmetic</button>
+    <button class="tab-btn" data-domain="algebra">Algebra</button>
+    <button class="tab-btn" data-domain="geo">Geometry</button>
+    <button class="tab-btn" data-domain="count">Counting &amp; Probability</button>
+    <button class="tab-btn" data-domain="strat">Strategy</button>
+    <button class="tab-btn" data-domain="sheet">Cheat Sheet</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ============ NUMBER & ARITHMETIC ============ -->
+  <section class="domain active" id="arith">
+    <div class="domain-head">
+      <div class="domain-eyebrow">01 · Foundation</div>
+      <h2>Number &amp; Arithmetic</h2>
+    </div>
+    <p class="domain-blurb">Usually a third of the test. The tools you reach for without thinking — fractions, factors, and the number sense to simplify fast under time pressure.</p>
+
+    <div class="topic-grid">
+      <div class="topic-card" data-cat="arith">
+        <h3>Divisibility rules</h3>
+        <p>Quick checks for whether a number divides evenly, without doing the division.</p>
+        <div class="formula">2: last digit even
+3: digit sum ÷ 3
+4: last 2 digits ÷ 4
+5: ends in 0 or 5
+9: digit sum ÷ 9
+11: alt. digit sum ÷ 11</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="arith">
+        <h3>Prime factorization</h3>
+        <p>Breaking a number into prime building blocks — key to nearly every GCD/LCM or "how many factors" question.</p>
+        <div class="formula">72 = 2³ × 3²
+factors of n = p^a·q^b...
+  → (a+1)(b+1)...</div>
+        <div class="tag-row"><span class="tag hi">Core skill</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="arith">
+        <h3>GCD &amp; LCM</h3>
+        <p>Greatest common divisor and least common multiple, via prime factorization or the ladder method.</p>
+        <div class="formula">GCD(a,b) × LCM(a,b)
+        = a × b</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="arith">
+        <h3>Fractions, decimals, percents</h3>
+        <p>Converting freely between the three, and operating on fractions quickly and accurately.</p>
+        <div class="formula">a/b × c/d = ac/bd
+a/b ÷ c/d = a/b × d/c
+x% of n = (x/100)·n</div>
+        <div class="tag-row"><span class="tag hi">Every test</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="arith">
+        <h3>Ratios &amp; proportions</h3>
+        <p>Comparing quantities and solving ratio-chain problems, including scaling mixtures.</p>
+        <div class="formula">a/b = c/d  →  ad = bc
+scale ratios to a
+common term to combine</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="arith">
+        <h3>Exponents &amp; roots</h3>
+        <p>Exponent rules, perfect squares/cubes, and simplifying radicals.</p>
+        <div class="formula">a^m · a^n = a^(m+n)
+(a^m)^n = a^(mn)
+a^0 = 1, a^-n = 1/a^n</div>
+        <div class="tag-row"><span class="tag">Core skill</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="arith">
+        <h3>Order of operations &amp; estimation</h3>
+        <p>PEMDAS under time pressure, plus rounding to eliminate answers fast.</p>
+        <div class="formula">Parens → Exponents
+→ Mult/Div (L→R)
+→ Add/Sub (L→R)</div>
+        <div class="tag-row"><span class="tag">Every test</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="arith">
+        <h3>Modular arithmetic (intro)</h3>
+        <p>Remainders and cycles — "units digit of 7^100" questions rely on spotting a repeating pattern.</p>
+        <div class="formula">a ≡ b (mod n): n | (a−b)
+units digits of powers
+cycle with period ≤ 4</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="arith">
+        <h3>Number bases</h3>
+        <p>Converting between base 10 and other bases — a handful of problems most years.</p>
+        <div class="formula">base-b: Σ dᵢ · b^i
+213₅ = 2·25+1·5+3</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ALGEBRA ============ -->
+  <section class="domain" id="algebra">
+    <div class="domain-head">
+      <div class="domain-eyebrow">02 · Setup &amp; solve</div>
+      <h2>Algebra</h2>
+    </div>
+    <p class="domain-blurb">Mostly pre-algebra and early algebra: setting up equations from words, solving them cleanly, and recognizing patterns in sequences.</p>
+
+    <div class="topic-grid">
+      <div class="topic-card" data-cat="algebra">
+        <h3>Linear equations</h3>
+        <p>Solving for one variable, and systems of two equations via substitution or elimination.</p>
+        <div class="formula">ax + b = c → x=(c−b)/a
+x+y=s, x−y=d
+  → x=(s+d)/2, y=(s−d)/2</div>
+        <div class="tag-row"><span class="tag hi">Every test</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="algebra">
+        <h3>Word problem translation</h3>
+        <p>Turning a story into an equation — age, mixture, rate/work, consecutive-integer setups.</p>
+        <div class="formula">rate × time = distance
+work rate: 1/t per unit
+consecutive: n, n+1, n+2</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="algebra">
+        <h3>Sequences &amp; patterns</h3>
+        <p>Arithmetic and geometric sequences, plus spotting a repeating pattern in a list of terms.</p>
+        <div class="formula">arithmetic: aₙ=a₁+(n−1)d
+sum: S=n(a₁+aₙ)/2
+geometric: aₙ=a₁·r^(n−1)</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="algebra">
+        <h3>Inequalities</h3>
+        <p>Solving and interpreting inequalities, including flipping the sign on negatives.</p>
+        <div class="formula">a<b, c<0 → ac>bc
+  (sign flips)</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="algebra">
+        <h3>Absolute value</h3>
+        <p>Distance-from-zero interpretation, and solving simple absolute value equations.</p>
+        <div class="formula">|x| = a → x=a or x=−a
+|x−b| = distance from b</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="algebra">
+        <h3>Function notation &amp; tables</h3>
+        <p>Reading f(x) notation, evaluating at a point, reasoning about input/output tables.</p>
+        <div class="formula">f(x)=2x+1
+f(3)=2(3)+1=7</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="algebra">
+        <h3>Basic factoring &amp; expansion</h3>
+        <p>Multiplying binomials and factoring simple expressions — rarely a full quadratic.</p>
+        <div class="formula">(x+a)(x+b)=x²+(a+b)x+ab
+a²−b²=(a−b)(a+b)</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GEOMETRY ============ -->
+  <section class="domain" id="geo">
+    <div class="domain-head">
+      <div class="domain-eyebrow">03 · Spatial reasoning</div>
+      <h2>Geometry</h2>
+    </div>
+    <p class="domain-blurb">Usually the largest single domain. Angle chasing, area/perimeter, and 3D shapes are the bread and butter — a clean diagram often solves it before the algebra does.</p>
+
+    <div class="topic-grid">
+      <div class="topic-card" data-cat="geo">
+        <h3>Angles &amp; parallel lines</h3>
+        <p>Triangle angle sum, vertical/supplementary angles, transversals cutting parallel lines.</p>
+        <div class="formula">triangle sum = 180°
+n-gon sum = (n−2)·180°
+ext. angle of reg. n-gon
+  = 360/n</div>
+        <div class="tag-row"><span class="tag hi">Every test</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="geo">
+        <h3>Area &amp; perimeter</h3>
+        <p>Standard polygons plus composite/shaded-region figures built from simple shapes.</p>
+        <div class="formula">rectangle: A=lw
+triangle: A=½bh
+trapezoid: A=½(b₁+b₂)h</div>
+        <div class="tag-row"><span class="tag hi">Every test</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="geo">
+        <h3>Circles</h3>
+        <p>Circumference, area, arc length, and sector area — often combined with polygons.</p>
+        <div class="formula">C=2πr, A=πr²
+arc = (θ/360)·2πr
+sector = (θ/360)·πr²</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="geo">
+        <h3>Pythagorean theorem</h3>
+        <p>Right-triangle side relationships, plus common triples that save time.</p>
+        <div class="formula">a² + b² = c²
+triples: 3-4-5, 5-12-13,
+         8-15-17</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="geo">
+        <h3>Similar &amp; congruent triangles</h3>
+        <p>Recognizing AA/SAS/SSS similarity and using side ratios to find missing lengths.</p>
+        <div class="formula">similar △: side ratio
+  constant; area ratio
+  = (side ratio)²</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="geo">
+        <h3>3D shapes: volume &amp; surface area</h3>
+        <p>Prisms, cylinders, cones, spheres, and pyramids — both volume and surface area.</p>
+        <div class="formula">prism: V=Bh
+cylinder: V=πr²h
+sphere: V=4/3πr³, SA=4πr²
+pyramid: V=⅓Bh</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="geo">
+        <h3>Coordinate geometry</h3>
+        <p>Distance and midpoint on the plane, slope, plotting simple regions.</p>
+        <div class="formula">dist=√((x₂−x₁)²+(y₂−y₁)²)
+mid=((x₁+x₂)/2,(y₁+y₂)/2)
+slope=(y₂−y₁)/(x₂−x₁)</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="geo">
+        <h3>Symmetry &amp; transformations</h3>
+        <p>Reflections, rotations, translations, and counting lines/points of symmetry.</p>
+        <div class="formula">reflect x-axis:
+  (x,y)→(x,−y)
+reflect y-axis:
+  (x,y)→(−x,y)</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COUNTING & PROBABILITY ============ -->
+  <section class="domain" id="count">
+    <div class="domain-head">
+      <div class="domain-eyebrow">04 · Discrete math</div>
+      <h2>Counting &amp; Probability</h2>
+    </div>
+    <p class="domain-blurb">A smaller but very learnable slice. The core move is almost always: count the total outcomes, count the favorable ones, and divide — or count what you don't want and subtract.</p>
+
+    <div class="topic-grid">
+      <div class="topic-card" data-cat="count">
+        <h3>Fundamental counting principle</h3>
+        <p>Independent choices of m, n, p options combine by multiplying.</p>
+        <div class="formula">steps of m, n, p choices
+→ total = m × n × p</div>
+        <div class="tag-row"><span class="tag hi">Every test</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="count">
+        <h3>Permutations</h3>
+        <p>Arrangements where order matters — lining people up, assigning distinct roles.</p>
+        <div class="formula">nPr = n!/(n−r)!
+n distinct in a row: n!</div>
+        <div class="tag-row"><span class="tag">Occasional</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="count">
+        <h3>Combinations</h3>
+        <p>Choosing a group where order doesn't matter — committees, subsets, handshakes.</p>
+        <div class="formula">nCr = n!/(r!(n−r)!)
+"n choose r"</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="count">
+        <h3>Basic probability</h3>
+        <p>Favorable over total, including independent and sequential events.</p>
+        <div class="formula">P = favorable/total
+independent:
+  P(A and B)=P(A)·P(B)</div>
+        <div class="tag-row"><span class="tag hi">Every test</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="count">
+        <h3>Complementary counting</h3>
+        <p>"At least one" or "not" problems are often faster as: count the opposite, subtract.</p>
+        <div class="formula">P(at least one)
+  = 1 − P(none)</div>
+        <div class="tag-row"><span class="tag hi">High frequency</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="count">
+        <h3>Casework</h3>
+        <p>Splitting into distinct, non-overlapping cases and adding up counts — the single most useful general technique on this test.</p>
+        <div class="formula">total = case₁+case₂+...
+(no overlap, full coverage)</div>
+        <div class="tag-row"><span class="tag hi">Every test</span></div>
+      </div>
+
+      <div class="topic-card" data-cat="count">
+        <h3>Expected value (intro)</h3>
+        <p>A weighted average of outcomes by probability — occasional spinner/game problems.</p>
+        <div class="formula">E = Σ(value × probability)</div>
+        <div class="tag-row"><span class="tag">Rare</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STRATEGY ============ -->
+  <section class="domain" id="strat">
+    <div class="domain-head">
+      <div class="domain-eyebrow">05 · Test day</div>
+      <h2>Strategy</h2>
+    </div>
+    <p class="domain-blurb">Knowing the math is half the score. The other half is how you spend 40 minutes across 25 problems that get harder as you go.</p>
+
+    <div class="strat-grid">
+      <div class="strat-card"><span class="num">01</span><h3>Respect the difficulty curve</h3><p>Problems 1–10 are usually quick, 11–20 take real work, 21–25 can eat five minutes each. Don't let a hard #7 cost you an easy #19.</p></div>
+      <div class="strat-card"><span class="num">02</span><h3>Always guess</h3><p>No penalty for a wrong answer, so never leave a bubble blank — even a rough elimination guess has positive expected value.</p></div>
+      <div class="strat-card"><span class="num">03</span><h3>Plug in the answer choices</h3><p>Often faster to test each option than to solve algebraically, especially for "which value works" questions.</p></div>
+      <div class="strat-card"><span class="num">04</span><h3>Draw the picture</h3><p>Redraw geometry figures larger and label every length and angle you find — solutions become visible once the diagram is complete.</p></div>
+      <div class="strat-card"><span class="num">05</span><h3>Estimate to eliminate</h3><p>Round before computing exactly to see which choices are clearly too big or small — narrows five options to two fast.</p></div>
+      <div class="strat-card"><span class="num">06</span><h3>Skip and return</h3><p>If a problem isn't clicking in ~90 seconds, circle it and move on. A fresh pass at the end often unlocks it faster.</p></div>
+      <div class="strat-card"><span class="num">07</span><h3>Sanity-check the answer</h3><p>"Negative 4 people" or a "900° angle" signals an arithmetic slip — always ask "does this make sense?"</p></div>
+      <div class="strat-card"><span class="num">08</span><h3>Practice mental math</h3><p>No calculator, so drill multiplication tables, fraction/decimal/percent equivalents, and squares up to 20² until automatic.</p></div>
+    </div>
+
+    <div class="timeline">
+      <h3>Where study time tends to pay off most</h3>
+      <div class="timebar">
+        <div class="p1">Algebra &amp; word problems — 40%</div>
+        <div class="p2">Number sense — 24%</div>
+        <div class="p3">Geometry &amp; counting — 36%</div>
+      </div>
+      <div class="timebar-cap">
+        <span>Rough emphasis, not an official breakdown</span>
+        <span>25 problems total</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHEAT SHEET ============ -->
+  <section class="domain" id="sheet">
+    <div class="domain-head">
+      <div class="domain-eyebrow">Quick reference</div>
+      <h2>One-Page Cheat Sheet</h2>
+    </div>
+    <p class="domain-blurb">The formulas worth having cold, in one place, for a final review pass before test day.</p>
+
+    <div class="sheet-grid">
+      <div class="sheet-card"><h4>Divisibility</h4><div class="formula">3: digit sum ÷3
+9: digit sum ÷9
+11: alt. sum ÷11</div></div>
+      <div class="sheet-card"><h4>GCD × LCM</h4><div class="formula">GCD(a,b)·LCM(a,b)=ab</div></div>
+      <div class="sheet-card"><h4>Percent change</h4><div class="formula">(new−old)/old × 100</div></div>
+      <div class="sheet-card"><h4>Linear system</h4><div class="formula">x=(s+d)/2, y=(s−d)/2</div></div>
+      <div class="sheet-card"><h4>Arithmetic sequence</h4><div class="formula">aₙ=a₁+(n−1)d
+S=n(a₁+aₙ)/2</div></div>
+      <div class="sheet-card"><h4>Triangle &amp; polygon</h4><div class="formula">△ sum=180°
+n-gon sum=(n−2)180°</div></div>
+      <div class="sheet-card"><h4>Circle</h4><div class="formula">C=2πr, A=πr²</div></div>
+      <div class="sheet-card"><h4>Pythagorean triples</h4><div class="formula">3-4-5 · 5-12-13 · 8-15-17</div></div>
+      <div class="sheet-card"><h4>Volume formulas</h4><div class="formula">Bh · πr²h · ⅓πr²h · 4/3πr³</div></div>
+      <div class="sheet-card"><h4>Combinations</h4><div class="formula">nCr = n!/(r!(n−r)!)</div></div>
+      <div class="sheet-card"><h4>Complement rule</h4><div class="formula">P(at least one)=1−P(none)</div></div>
+      <div class="sheet-card"><h4>Similar triangles</h4><div class="formula">area ratio=(side ratio)²</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p class="headline">Study a little every day.</p>
+  <p>A self-contained reference, not an official AMC publication. AMC 8 is a program of the Mathematical Association of America (MAA).</p>
+</footer>
+
+<script>
+  const buttons = document.querySelectorAll('.tab-btn');
+  const sections = document.querySelectorAll('section.domain');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.domain;
+      buttons.forEach(b => b.classList.toggle('active', b === btn));
+      sections.forEach(s => s.classList.toggle('active', s.id === target));
+      window.scrollTo({ top: document.querySelector('nav.tabs').offsetTop - 1, behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
